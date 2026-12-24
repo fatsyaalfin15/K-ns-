@@ -396,17 +396,20 @@ html[data-font-scale="xlarge"] {
   scroll-behavior: auto !important;
 }
 
-/* Minimum 44x44px touch targets on mobile coarse pointers & when user enables large targets */
+/* Comfortable touch targets on mobile coarse pointers without crowding header or tour dots */
 @media (pointer: coarse) {
-  button[aria-label],
   [role="tab"],
   nav a {
     min-height: 44px;
-    min-width: 44px;
+  }
+
+  header button[aria-label] {
+    min-height: 40px;
+    min-width: 40px;
   }
 }
 
-.a11y-large-targets button,
+.a11y-large-targets button:not([data-tour-dot]),
 .a11y-large-targets [role="tab"],
 .a11y-large-targets nav a,
 .a11y-large-targets input:not([type="checkbox"]):not([type="radio"]),
@@ -414,6 +417,6 @@ html[data-font-scale="xlarge"] {
   min-height: 44px;
 }
 
-.a11y-large-targets button[aria-label] {
+.a11y-large-targets button[aria-label]:not([data-tour-dot]) {
   min-width: 44px;
 }

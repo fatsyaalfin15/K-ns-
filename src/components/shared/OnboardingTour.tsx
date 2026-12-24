@@ -290,8 +290,21 @@ export function OnboardingTour() {
   const isLast = currentStep === TOUR_STEPS.length - 1
 
   const pad = 8
-  const cardWidth = Math.min(360, viewport.w - 32)
-  const approxCardHeight = 250
+  const isMobileViewport = viewport.w < 768
+  const cardWidth = Math.min(360, viewport.w - 24)
+  const approxCardHeight = isMobileViewport ? 310 : 270
+
+  // Clamp tall targets on mobile so the highlighted section AND explanation card are both visible
+  const effectiveSpotTop = targetRect ? Math.max(8, targetRect.top - pad) : 0
+  const effectiveSpotLeft = targetRect ? Math.max(8, targetRect.left - pad) : 0
+  const effectiveSpotWidth = targetRect
+    ? Math.min(viewport.w - 16, targetRect.width + pad * 2)
+    : 0
+  const effectiveSpotHeight = targetRect
+    ? isMobileViewport
+      ? Math.min(targetRect.height + pad * 2, Math.round(viewport.h * 0.36))
+      : targetRect.height + pad * 2
+    : 0
 
   // Compute smart spotlight, pointing-hand, and popover card coordinates
   let cardStyle: React.CSSProperties = {
@@ -299,6 +312,7 @@ export function OnboardingTour() {
     left: '50%',
     transform: 'translate(-50%, -50%)',
     width: cardWidth,
+    maxHeight: 'calc(100dvh - 24px)',
   }
   let pointerConfig: {
     direction: 'up' | 'down' | 'left'
@@ -306,63 +320,104 @@ export function OnboardingTour() {
   } | null = null
 
   if (targetRect) {
-    const spotTop = Math.max(8, targetRect.top - pad)
-    const spotLeft = Math.max(8, targetRect.left - pad)
-    const spotRight = Math.min(viewport.w - 8, targetRect.left + targetRect.width + pad)
-    const spotBottom = Math.min(viewport.h - 8, targetRect.top + targetRect.height + pad)
+    const spotTop = effectiveSpotTop
+    const spotLeft = effectiveSpotLeft
+    const spotRight = Math.min(viewport.w - 8, spotLeft + effectiveSpotWidth)
+    const spotBottom = Math.min(viewport.h - 8, spotTop + effectiveSpotHeight)
     const spotCenterX = (spotLeft + spotRight) / 2
     const spotCenterY = (spotTop + spotBottom) / 2
 
-    const spaceBelow = viewport.h - spotBottom
-    const spaceAbove = spotTop
-    const spaceRight = viewport.w - spotRight
-
-    const clampLeft = (ideal: number) =>
-      Math.max(16, Math.min(viewport.w - cardWidth - 16, ideal))
-    const clampTop = (ideal: number) =>
-      Math.max(16, Math.min(viewport.h - approxCardHeight - 16, ideal))
-
-    if (step.preferPlacement === 'right' && spaceRight >= cardWidth + 44) {
-      cardStyle = {
-        top: clampTop(spotCenterY - approxCardHeight / 2),
-        left: spotRight + 40,
-        width: cardWidth,
-      }
-      pointerConfig = {
-        direction: 'left',
-        style: {
-          top: Math.max(40, Math.min(viewport.h - 40, spotCenterY)),
-          left: spotRight + 18,
-        },
-      }
-    } else if (
-      (step.preferPlacement === 'top' && spaceAbove >= approxCardHeight + 48) ||
-      (spaceBelow < approxCardHeight + 48 && spaceAbove > spaceBelow)
-    ) {
-      cardStyle = {
-        top: Math.max(16, spotTop - approxCardHeight - 36),
-        left: clampLeft(spotCenterX - cardWidth / 2),
-        width: cardWidth,
-      }
-      pointerConfig = {
-        direction: 'down',
-        style: {
-          top: Math.max(28, spotTop - 18),
-          left: Math.max(32, Math.min(viewport.w - 32, spotCenterX)),
-        },
+    if (isMobileViewport) {
+      // Mobile-first layout: dock cleanly at bottom or top so action buttons NEVER get cut off
+      const targetInBottomHalf = spotCenterY > viewport.h * 0.56
+      if (targetInBottomHalf) {
+        const bottomOffset = Math.max(
+          16,
+          Math.min(viewport.h - 330, viewport.h - spotTop + 28),
+        )
+        cardStyle = {
+          bottom: bottomOffset,
+          left: 12,
+          right: 12,
+          maxHeight: Math.max(220, viewport.h - bottomOffset - 12),
+        }
+        pointerConfig = {
+          direction: 'down',
+          style: {
+            top: Math.max(32, spotTop - 16),
+            left: Math.max(36, Math.min(viewport.w - 36, spotCenterX)),
+          },
+        }
+      } else {
+        cardStyle = {
+          bottom: 12,
+          left: 12,
+          right: 12,
+          maxHeight: Math.max(220, Math.min(340, viewport.h - spotBottom - 24)),
+        }
+        pointerConfig = {
+          direction: 'up',
+          style: {
+            top: Math.min(viewport.h - 240, spotBottom + 18),
+            left: Math.max(36, Math.min(viewport.w - 36, spotCenterX)),
+          },
+        }
       }
     } else {
-      cardStyle = {
-        top: clampTop(spotBottom + 38),
-        left: clampLeft(spotCenterX - cardWidth / 2),
-        width: cardWidth,
-      }
-      pointerConfig = {
-        direction: 'up',
-        style: {
-          top: Math.min(viewport.h - 28, spotBottom + 18),
-          left: Math.max(32, Math.min(viewport.w - 32, spotCenterX)),
-        },
+      const spaceBelow = viewport.h - spotBottom
+      const spaceAbove = spotTop
+      const spaceRight = viewport.w - spotRight
+
+      const clampLeft = (ideal: number) =>
+        Math.max(16, Math.min(viewport.w - cardWidth - 16, ideal))
+      const clampTop = (ideal: number) =>
+        Math.max(16, Math.min(viewport.h - approxCardHeight - 16, ideal))
+
+      if (step.preferPlacement === 'right' && spaceRight >= cardWidth + 44) {
+        cardStyle = {
+          top: clampTop(spotCenterY - approxCardHeight / 2),
+          left: spotRight + 40,
+          width: cardWidth,
+          maxHeight: 'calc(100dvh - 32px)',
+        }
+        pointerConfig = {
+          direction: 'left',
+          style: {
+            top: Math.max(40, Math.min(viewport.h - 40, spotCenterY)),
+            left: spotRight + 18,
+          },
+        }
+      } else if (
+        (step.preferPlacement === 'top' && spaceAbove >= approxCardHeight + 48) ||
+        (spaceBelow < approxCardHeight + 48 && spaceAbove > spaceBelow)
+      ) {
+        cardStyle = {
+          top: Math.max(16, spotTop - approxCardHeight - 36),
+          left: clampLeft(spotCenterX - cardWidth / 2),
+          width: cardWidth,
+          maxHeight: 'calc(100dvh - 32px)',
+        }
+        pointerConfig = {
+          direction: 'down',
+          style: {
+            top: Math.max(28, spotTop - 18),
+            left: Math.max(32, Math.min(viewport.w - 32, spotCenterX)),
+          },
+        }
+      } else {
+        cardStyle = {
+          top: clampTop(spotBottom + 38),
+          left: clampLeft(spotCenterX - cardWidth / 2),
+          width: cardWidth,
+          maxHeight: 'calc(100dvh - 32px)',
+        }
+        pointerConfig = {
+          direction: 'up',
+          style: {
+            top: Math.min(viewport.h - 28, spotBottom + 18),
+            left: Math.max(32, Math.min(viewport.w - 32, spotCenterX)),
+          },
+        }
       }
     }
   }
@@ -387,10 +442,10 @@ export function OnboardingTour() {
           {/* Illuminated Spotlight Cutout */}
           <div
             style={{
-              top: Math.max(4, targetRect.top - pad),
-              left: Math.max(4, targetRect.left - pad),
-              width: targetRect.width + pad * 2,
-              height: targetRect.height + pad * 2,
+              top: effectiveSpotTop,
+              left: effectiveSpotLeft,
+              width: effectiveSpotWidth,
+              height: effectiveSpotHeight,
               boxShadow: '0 0 0 9999px rgba(9, 14, 26, 0.64)',
             }}
             className="pointer-events-none fixed z-[80] rounded-2xl ring-2 ring-indigo-400 ring-offset-2 ring-offset-transparent transition-all duration-300 ease-out"
@@ -412,14 +467,14 @@ export function OnboardingTour() {
         aria-modal="true"
         aria-labelledby="karsa-tour-step-title"
         style={cardStyle}
-        className="fixed z-[85] overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl transition-all duration-300 ease-out dark:border-white/15"
+        className="fixed z-[85] flex flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl transition-all duration-300 ease-out dark:border-white/15"
       >
         {/* Colorful Top Accent Strip */}
-        <div className="h-1 w-full bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500" />
+        <div className="h-1 shrink-0 w-full bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500" />
 
-        <div className="p-5">
+        <div className="flex min-h-0 flex-1 flex-col p-4 sm:p-5">
           {/* Header: Step Counter + Close */}
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex shrink-0 items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <span
                 className={cn(
@@ -444,27 +499,30 @@ export function OnboardingTour() {
             </button>
           </div>
 
-          {/* Content */}
-          <h3
-            id="karsa-tour-step-title"
-            className="mt-3 text-base font-bold tracking-tight text-foreground"
-          >
-            {step.title}
-          </h3>
-          <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-            {step.description}
-          </p>
+          {/* Scrollable Body (keeps footer buttons permanently visible on any mobile screen) */}
+          <div className="min-h-0 flex-1 overflow-y-auto pr-0.5">
+            <h3
+              id="karsa-tour-step-title"
+              className="mt-2.5 text-sm font-bold tracking-tight text-foreground sm:mt-3 sm:text-base"
+            >
+              {step.title}
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:mt-1.5">
+              {step.description}
+            </p>
 
-          <div className="mt-3 rounded-xl border border-border/80 bg-muted/40 px-3 py-2 text-[11px] text-foreground/85">
-            <span className="font-semibold text-primary">Tips: </span>
-            {step.tip}
+            <div className="mt-2.5 rounded-xl border border-border/80 bg-muted/40 px-3 py-2 text-[11px] text-foreground/85 sm:mt-3">
+              <span className="font-semibold text-primary">Tips: </span>
+              {step.tip}
+            </div>
           </div>
 
           {/* Step Dots */}
-          <div className="mt-4 flex items-center justify-center gap-1.5">
+          <div className="mt-3 flex shrink-0 items-center justify-center gap-1.5 sm:mt-4">
             {TOUR_STEPS.map((item, idx) => (
               <button
                 key={item.id}
+                data-tour-dot
                 type="button"
                 onClick={() => setStep(idx)}
                 aria-label={`Ke langkah ${idx + 1}`}
@@ -480,8 +538,8 @@ export function OnboardingTour() {
             ))}
           </div>
 
-          {/* Footer Actions */}
-          <div className="mt-4 flex items-center justify-between gap-2 border-t border-border/70 pt-3.5">
+          {/* Footer Actions (Always pinned & visible) */}
+          <div className="mt-3 flex shrink-0 items-center justify-between gap-2 border-t border-border/70 pt-3 sm:mt-4 sm:pt-3.5">
             <button
               type="button"
               onClick={() => finishTour(sessionUser?.id)}

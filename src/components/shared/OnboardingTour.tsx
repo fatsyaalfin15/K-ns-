@@ -46,7 +46,7 @@ const TOUR_STEPS: TourStep[] = [
     target: 'quick-actions',
     title: 'Catat Transaksi & Tugas 1 Klik',
     description:
-      'Gunakan tombol ini kapan saja untuk mencatat pemasukan, pengeluaran, transfer antar-akun, melampirkan foto struk/PDF, atau menambah tugas baru.',
+      'Gunakan tombol ini kapan saja untuk mencatat pemasukan, pengeluaran, melampirkan foto struk/PDF, atau menambah tugas baru.',
     tip: 'Nominal Rupiah otomatis terformat dengan chip cepat +25rb hingga +500rb.',
     icon: Plus,
     iconBg: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
@@ -57,7 +57,7 @@ const TOUR_STEPS: TourStep[] = [
     target: 'kpi-cards',
     title: 'Ringkasan Keuangan Real-Time',
     description:
-      'Lihat Total Saldo dari seluruh akun aktif, Pemasukan, Pengeluaran, dan Tabungan Bersih bulan ini beserta perbandingan dari bulan lalu.',
+      'Lihat Total Saldo, Pemasukan, Pengeluaran, dan Tabungan Bersih bulan ini beserta perbandingan dari bulan lalu.',
     tip: 'Seluruh angka otomatis berubah setiap kali Anda menambah atau mengedit transaksi.',
     icon: Wallet,
     iconBg: 'bg-blue-500/15 text-blue-600 dark:text-blue-400',
@@ -91,7 +91,7 @@ const TOUR_STEPS: TourStep[] = [
     mobileTarget: 'mobile-nav',
     title: 'Navigasi Semua Modul',
     description:
-      'Jelajahi menu berwarna di sini untuk mengelola Transaksi, Akun, Anggaran, Target Keuangan, Utang & Piutang, Kalender, Kebiasaan, hingga Analitik.',
+      'Jelajahi menu berwarna di sini untuk mengelola Transaksi, Tagihan, Alokasi Gaji, Anggaran, Wishlist, Target, Utang, Kalkulator, Tugas, Kalender, Kebiasaan, Jurnal, hingga Analitik.',
     tip: 'Tekan Ctrl+K kapan saja untuk melompat cepat ke halaman mana pun.',
     icon: Compass,
     iconBg: 'bg-orange-500/15 text-orange-600 dark:text-orange-400',
@@ -408,6 +408,9 @@ export function OnboardingTour() {
 
       {/* Explanation Popover Card */}
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="karsa-tour-step-title"
         style={cardStyle}
         className="fixed z-[85] overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl transition-all duration-300 ease-out dark:border-white/15"
       >
@@ -442,7 +445,10 @@ export function OnboardingTour() {
           </div>
 
           {/* Content */}
-          <h3 className="mt-3 text-base font-bold tracking-tight text-foreground">
+          <h3
+            id="karsa-tour-step-title"
+            className="mt-3 text-base font-bold tracking-tight text-foreground"
+          >
             {step.title}
           </h3>
           <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { useAccessibilityStore } from './accessibility.store'
 
 export type ActionPopupVariant = 'added' | 'deleted'
 
@@ -36,7 +37,9 @@ export const useActionPopupStore = create<ActionPopupState>((set, get) => ({
 
   show: ({ variant, title, description, action, durationMs }) => {
     clearAutoClose()
-    const resolvedDuration = durationMs ?? (action ? 4500 : 2600)
+    const extended = useAccessibilityStore.getState().extendedReadTime
+    const baseDuration = durationMs ?? (action ? 4500 : 2600)
+    const resolvedDuration = extended ? Math.round(baseDuration * 2) : baseDuration
     const id = `popup-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
 
     set({

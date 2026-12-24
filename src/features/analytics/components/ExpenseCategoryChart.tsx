@@ -71,7 +71,11 @@ export function ExpenseCategoryChart({
         ) : (
           <div className="grid grid-cols-1 items-center gap-5 sm:grid-cols-12">
             {/* Donut Chart */}
-            <div className="relative h-[200px] sm:col-span-5">
+            <div
+              role="img"
+              aria-label={`Diagram distribusi pengeluaran untuk ${items.length} kategori dengan total ${formatMoney(totalAmount)}`}
+              className="relative h-[200px] sm:col-span-5"
+            >
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie

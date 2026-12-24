@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { isReducedMotionActive } from './accessibility.store'
 
 export type AuthTransitionKind = 'login' | 'logout'
 export type AuthTransitionPhase = 'loading' | 'done' | 'exiting'
@@ -28,64 +29,58 @@ export const useAuthTransitionStore = create<AuthTransitionState>((set) => ({
 
   playLoginTransition: (userName, onNavigate) => {
     clearAllTimers()
+    const reduced = isReducedMotionActive()
     set({
       visible: true,
       kind: 'login',
-      phase: 'loading',
+      phase: reduced ? 'done' : 'loading',
       userName,
     })
 
-    // Navigate to Dashboard behind the overlay so data is ready when it lifts
     const tNav = setTimeout(() => {
       onNavigate()
-    }, 450)
+    }, reduced ? 120 : 450)
 
-    // Morph orbital ring into emerald checkmark ✓ after a full graceful orbit
     const tDone = setTimeout(() => {
       set({ phase: 'done' })
-    }, 1400)
+    }, reduced ? 150 : 1400)
 
-    // Begin smooth fade-out
     const tExit = setTimeout(() => {
       set({ phase: 'exiting' })
-    }, 2350)
+    }, reduced ? 650 : 2350)
 
-    // Unmount overlay
     const tHide = setTimeout(() => {
       set({ visible: false, phase: 'loading' })
-    }, 2650)
+    }, reduced ? 800 : 2650)
 
     activeTimers = [tNav, tDone, tExit, tHide]
   },
 
   playLogoutTransition: (onLogoutAndNavigate) => {
     clearAllTimers()
+    const reduced = isReducedMotionActive()
     set({
       visible: true,
       kind: 'logout',
-      phase: 'loading',
+      phase: reduced ? 'done' : 'loading',
       userName: '',
     })
 
-    // Execute logout & navigate to /login cleanly behind the overlay
     const tLogout = setTimeout(() => {
       onLogoutAndNavigate()
-    }, 450)
+    }, reduced ? 120 : 450)
 
-    // Morph orbital ring into secure lock badge
     const tDone = setTimeout(() => {
       set({ phase: 'done' })
-    }, 1250)
+    }, reduced ? 150 : 1250)
 
-    // Smooth fade-out
     const tExit = setTimeout(() => {
       set({ phase: 'exiting' })
-    }, 2150)
+    }, reduced ? 600 : 2150)
 
-    // Unmount overlay
     const tHide = setTimeout(() => {
       set({ visible: false, phase: 'loading' })
-    }, 2450)
+    }, reduced ? 750 : 2450)
 
     activeTimers = [tLogout, tDone, tExit, tHide]
   },

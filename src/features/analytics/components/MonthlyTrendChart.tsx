@@ -53,7 +53,7 @@ function TrendTooltip({ active, label, payload }: TrendTooltipProps) {
 }
 
 export function MonthlyTrendChart({ data }: MonthlyTrendChartProps) {
-  const { formatCompactMoney } = useMoneyFormat()
+  const { formatCompactMoney, formatMoney } = useMoneyFormat()
   return (
     <Card className="flex flex-col">
       <CardHeader>
@@ -64,7 +64,11 @@ export function MonthlyTrendChart({ data }: MonthlyTrendChartProps) {
       </CardHeader>
 
       <CardContent className="flex-1 pt-2">
-        <div className="h-[240px] w-full">
+        <div
+          role="img"
+          aria-label={`Grafik tren tabungan dan rasio surplus untuk ${data.length} bulan terakhir`}
+          className="h-[240px] w-full"
+        >
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
               data={data}
@@ -128,6 +132,26 @@ export function MonthlyTrendChart({ data }: MonthlyTrendChartProps) {
             </ComposedChart>
           </ResponsiveContainer>
         </div>
+
+        <table className="sr-only">
+          <caption>Tabel tren surplus tabungan dan rasio tabungan</caption>
+          <thead>
+            <tr>
+              <th>Bulan</th>
+              <th>Surplus</th>
+              <th>Rasio Tabungan</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((row) => (
+              <tr key={row.month}>
+                <td>{row.label}</td>
+                <td>{formatMoney(row.savings)}</td>
+                <td>{row.savingsRate}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
         <div className="mt-3 flex items-center justify-end gap-4 text-[11px] font-medium text-muted-foreground">
           <span className="flex items-center gap-1.5">

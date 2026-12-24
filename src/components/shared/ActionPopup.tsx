@@ -1,5 +1,5 @@
 import { Check, CheckCircle2, RotateCcw, Sparkles, Trash2, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useActionPopupStore } from '@/store/action-popup.store'
@@ -8,16 +8,42 @@ export function ActionPopup() {
   const popup = useActionPopupStore((s) => s.popup)
   const close = useActionPopupStore((s) => s.close)
   const [isRunningAction, setIsRunningAction] = useState(false)
+  const cardRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!popup) return
+
+    const previousFocus = document.activeElement as HTMLElement | null
+    cardRef.current?.querySelector<HTMLButtonElement>('[data-popup-primary]')?.focus()
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault()
         close()
+        return
+      }
+      if (e.key === 'Tab' && cardRef.current) {
+        const focusables = cardRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        )
+        if (focusables.length === 0) return
+        const first = focusables[0]
+        const last = focusables[focusables.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
       }
     }
+
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      previousFocus?.focus?.()
+    }
   }, [popup, close])
 
   if (!popup) return null
@@ -39,17 +65,20 @@ export function ActionPopup() {
     <div
       role="dialog"
       aria-modal="true"
+      aria-labelledby="karsa-action-popup-title"
       aria-live="assertive"
       onClick={close}
       className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-[2px] animate-in fade-in-0 duration-150"
     >
       <div
+        ref={cardRef}
         key={popup.id}
         onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-sm overflow-hidden rounded-2xl border border-border bg-card shadow-2xl animate-in zoom-in-95 fade-in-0 duration-200"
       >
         {/* Top colorful gradient strip */}
         <div
+          aria-hidden="true"
           className={cn(
             'h-1.5 w-full bg-gradient-to-r',
             isAdded
@@ -70,7 +99,10 @@ export function ActionPopup() {
 
         <div className="px-6 pb-5 pt-6 text-center">
           {/* Animated status emblem */}
-          <div className="relative mx-auto mb-4 flex size-16 items-center justify-center">
+          <div
+            aria-hidden="true"
+            className="relative mx-auto mb-4 flex size-16 items-center justify-center"
+          >
             <span
               className={cn(
                 'absolute inset-0 rounded-full opacity-25 blur-md',
@@ -101,7 +133,10 @@ export function ActionPopup() {
             </div>
           </div>
 
-          <h3 className="text-base font-bold tracking-tight text-foreground">
+          <h3
+            id="karsa-action-popup-title"
+            className="text-base font-bold tracking-tight text-foreground"
+          >
             {popup.title}
           </h3>
 
@@ -127,6 +162,7 @@ export function ActionPopup() {
               </Button>
             )}
             <Button
+              data-popup-primary
               type="button"
               size="sm"
               onClick={close}
@@ -144,7 +180,7 @@ export function ActionPopup() {
         </div>
 
         {/* Auto-close subtle progress indicator */}
-        <div className="h-1 w-full bg-muted/60 overflow-hidden">
+        <div aria-hidden="true" className="h-1 w-full bg-muted/60 overflow-hidden">
           <div
             className={cn(
               'h-full origin-left',

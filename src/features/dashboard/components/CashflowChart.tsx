@@ -72,7 +72,7 @@ function ChartTooltip({ active, label, payload }: CustomTooltipProps) {
 
 export function CashflowChart({ data, range, onRangeChange }: CashflowChartProps) {
   const [view, setView] = useState<ChartView>('cashflow')
-  const { formatCompactMoney } = useMoneyFormat()
+  const { formatCompactMoney, formatMoney } = useMoneyFormat()
 
   return (
     <Card className="flex flex-col">
@@ -105,7 +105,11 @@ export function CashflowChart({ data, range, onRangeChange }: CashflowChartProps
       </CardHeader>
 
       <CardContent className="flex-1 pt-2">
-        <div className="h-[260px] w-full">
+        <div
+          role="img"
+          aria-label={`Grafik ${view === 'cashflow' ? 'Arus Kas Bulanan' : 'Surplus Tabungan Bulanan'} untuk ${data.length} bulan terakhir`}
+          className="h-[260px] w-full"
+        >
           <ResponsiveContainer width="100%" height="100%">
             {view === 'cashflow' ? (
               <AreaChart data={data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
@@ -194,6 +198,29 @@ export function CashflowChart({ data, range, onRangeChange }: CashflowChartProps
             )}
           </ResponsiveContainer>
         </div>
+
+        {/* Screen-reader accessible tabular fallback */}
+        <table className="sr-only">
+          <caption>Ringkasan arus kas bulanan ({range} bulan terakhir)</caption>
+          <thead>
+            <tr>
+              <th>Bulan</th>
+              <th>Pemasukan</th>
+              <th>Pengeluaran</th>
+              <th>Tabungan Bersih</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((row) => (
+              <tr key={row.month}>
+                <td>{row.label}</td>
+                <td>{formatMoney(row.income)}</td>
+                <td>{formatMoney(row.expense)}</td>
+                <td>{formatMoney(row.savings)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
         {/* Clean Color Legend */}
         <div className="mt-3 flex items-center justify-end gap-4 text-[11px] font-medium text-muted-foreground">

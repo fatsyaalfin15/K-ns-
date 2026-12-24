@@ -24,6 +24,7 @@ import { type ChangeEvent, useEffect, useRef, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { z } from 'zod'
+import { AccessibilityControls } from '@/components/shared/AccessibilityControls'
 import { LogoutConfirmDialog } from '@/components/shared/LogoutConfirmDialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -497,6 +498,19 @@ export function SettingsPage() {
               )
             })}
           </div>
+        </CardContent>
+      </Card>
+
+      {/* 2a. Accessibility (WCAG 2.1 AA) */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Aksesibilitas (Ramah Disabilitas)</CardTitle>
+          <CardDescription>
+            Pengaturan inklusif untuk kemudahan baca, kontras tinggi, pengurangan gerak, dan area sentuh mobile
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <AccessibilityControls />
         </CardContent>
       </Card>
 

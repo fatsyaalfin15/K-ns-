@@ -1,4 +1,4 @@
-import { ArrowRight, Eye, EyeOff, Moon, Search, Sun } from 'lucide-react'
+import { ArrowRight, Contrast, Eye, EyeOff, Moon, PauseCircle, Search, Sun } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { NAV_GROUPS, NAV_ITEMS } from '@/lib/constants'
+import { useAccessibilityStore } from '@/store/accessibility.store'
 import { useUiStore } from '@/store/ui.store'
 import { getNavColor, NAV_ICON_MAP } from './nav-icons'
 
@@ -18,6 +19,10 @@ export function CommandMenu() {
   const theme = useUiStore((s) => s.theme)
   const privacyMode = useUiStore((s) => s.privacyMode)
   const togglePrivacyMode = useUiStore((s) => s.togglePrivacyMode)
+  const highContrast = useAccessibilityStore((s) => s.highContrast)
+  const setHighContrast = useAccessibilityStore((s) => s.setHighContrast)
+  const reducedMotion = useAccessibilityStore((s) => s.reducedMotion)
+  const setReducedMotion = useAccessibilityStore((s) => s.setReducedMotion)
   const [query, setQuery] = useState('')
   const navigate = useNavigate()
 
@@ -160,6 +165,38 @@ export function CommandMenu() {
                 <span>Ganti Tema Terang / Gelap</span>
               </span>
               <span className="text-[11px] text-muted-foreground capitalize">{theme}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setHighContrast(!highContrast)
+                handleOpenChange(false)
+              }}
+              className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-medium text-foreground transition-colors hover:bg-muted cursor-pointer"
+            >
+              <span className="flex items-center gap-2.5">
+                <Contrast className="size-3.5 text-muted-foreground" />
+                <span>Mode Kontras Tinggi</span>
+              </span>
+              <span className="text-[11px] text-muted-foreground">
+                {highContrast ? 'Aktif' : 'Mati'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setReducedMotion(reducedMotion === 'reduce' ? 'system' : 'reduce')
+                handleOpenChange(false)
+              }}
+              className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-medium text-foreground transition-colors hover:bg-muted cursor-pointer"
+            >
+              <span className="flex items-center gap-2.5">
+                <PauseCircle className="size-3.5 text-muted-foreground" />
+                <span>Kurangi Animasi &amp; Gerakan</span>
+              </span>
+              <span className="text-[11px] text-muted-foreground">
+                {reducedMotion === 'reduce' ? 'Aktif' : 'Sistem'}
+              </span>
             </button>
           </div>
         </div>

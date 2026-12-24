@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { useAccessibilityStore } from './accessibility.store'
 
 export type ToastVariant = 'success' | 'error' | 'info'
 
@@ -34,7 +35,9 @@ export const useToastStore = create<ToastState>((set, get) => ({
       toasts: [...state.toasts.slice(-3), item],
     }))
 
-    const timeout = durationMs ?? (action ? 6000 : 3500)
+    const extended = useAccessibilityStore.getState().extendedReadTime
+    const baseTimeout = durationMs ?? (action ? 6000 : 3500)
+    const timeout = extended ? Math.round(baseTimeout * 2) : baseTimeout
     const handle = setTimeout(() => {
       get().dismiss(id)
     }, timeout)

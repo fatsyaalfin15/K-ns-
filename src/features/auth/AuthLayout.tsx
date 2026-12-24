@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { AccessibilityQuickDialog } from '@/components/shared/AccessibilityQuickDialog'
+import { RouteAnnouncer } from '@/components/shared/RouteAnnouncer'
 import { ThemeToggle } from '@/components/shared/ThemeToggle'
 import { APP_NAME, APP_TAGLINE } from '@/lib/constants'
 
@@ -30,8 +32,11 @@ export function AuthLayout({ title, subtitle, footer, children }: AuthLayoutProp
         />
       </div>
 
-      {/* Floating Minimal Theme Toggle */}
-      <div className="fixed right-4 top-4 z-20 rounded-xl border border-border/70 bg-card/80 p-0.5 shadow-xs backdrop-blur-md">
+      <RouteAnnouncer />
+
+      {/* Floating Minimal Theme & Accessibility Controls */}
+      <div className="fixed right-4 top-4 z-20 flex items-center gap-0.5 rounded-xl border border-border/70 bg-card/80 p-0.5 shadow-xs backdrop-blur-md">
+        <AccessibilityQuickDialog />
         <ThemeToggle />
       </div>
 

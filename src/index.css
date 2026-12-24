@@ -277,3 +277,143 @@
     transform: scaleX(0);
   }
 }
+
+/* =========================================================
+   WCAG 2.1 AA Accessibility Enhancements (Web & Mobile)
+   ========================================================= */
+
+/* Skip-to-Content link (visible on keyboard focus) */
+.skip-to-content {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 200;
+  padding: 0.625rem 1rem;
+  border-radius: 0.75rem;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+  transform: translateY(-200%);
+  transition: transform 0.15s ease;
+}
+
+.skip-to-content:focus,
+.skip-to-content:focus-visible {
+  transform: translateY(0);
+  outline: 3px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+/* Clear, unmistakable keyboard focus indicator */
+:where(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2.5px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Proportional font scaling for Low Vision users */
+html[data-font-scale="large"] {
+  font-size: 112.5%;
+}
+
+html[data-font-scale="xlarge"] {
+  font-size: 125%;
+}
+
+/* High Contrast Mode (WCAG AAA-grade text & crisp borders) */
+.a11y-high-contrast {
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #ffffff;
+  --card-foreground: #000000;
+  --popover: #ffffff;
+  --popover-foreground: #000000;
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --secondary: #e2e8f0;
+  --secondary-foreground: #000000;
+  --muted: #f1f5f9;
+  --muted-foreground: #1e293b;
+  --border: #334155;
+  --input: #0f172a;
+  --ring: #000000;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #000000;
+  --sidebar-border: #334155;
+  --positive: #047857;
+  --negative: #be123c;
+  --warning: #b45309;
+}
+
+.dark.a11y-high-contrast {
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #090d16;
+  --card-foreground: #ffffff;
+  --popover: #090d16;
+  --popover-foreground: #ffffff;
+  --primary: #93c5fd;
+  --primary-foreground: #000000;
+  --secondary: #1e293b;
+  --secondary-foreground: #ffffff;
+  --muted: #111827;
+  --muted-foreground: #e2e8f0;
+  --border: #94a3b8;
+  --input: #cbd5e1;
+  --ring: #facc15;
+  --sidebar: #000000;
+  --sidebar-foreground: #ffffff;
+  --sidebar-border: #94a3b8;
+  --positive: #6ee7b7;
+  --negative: #fda4af;
+  --warning: #fde047;
+}
+
+.a11y-high-contrast :where(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Reduced Motion (OS preference + manual toggle) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.a11y-reduce-motion *,
+.a11y-reduce-motion *::before,
+.a11y-reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Minimum 44x44px touch targets on mobile coarse pointers & when user enables large targets */
+@media (pointer: coarse) {
+  button[aria-label],
+  [role="tab"],
+  nav a {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+.a11y-large-targets button,
+.a11y-large-targets [role="tab"],
+.a11y-large-targets nav a,
+.a11y-large-targets input:not([type="checkbox"]):not([type="radio"]),
+.a11y-large-targets select {
+  min-height: 44px;
+}
+
+.a11y-large-targets button[aria-label] {
+  min-width: 44px;
+}

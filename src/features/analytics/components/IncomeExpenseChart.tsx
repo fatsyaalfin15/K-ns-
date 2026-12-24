@@ -74,7 +74,7 @@ function ComparisonTooltip({ active, label, payload }: CustomTooltipProps) {
 }
 
 export function IncomeExpenseChart({ data }: IncomeExpenseChartProps) {
-  const { formatCompactMoney } = useMoneyFormat()
+  const { formatCompactMoney, formatMoney } = useMoneyFormat()
   return (
     <Card className="flex flex-col">
       <CardHeader>
@@ -85,7 +85,11 @@ export function IncomeExpenseChart({ data }: IncomeExpenseChartProps) {
       </CardHeader>
 
       <CardContent className="flex-1 pt-2">
-        <div className="h-[260px] w-full">
+        <div
+          role="img"
+          aria-label={`Grafik perbandingan pemasukan dan pengeluaran selama ${data.length} bulan terakhir`}
+          className="h-[260px] w-full"
+        >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data}
@@ -132,6 +136,26 @@ export function IncomeExpenseChart({ data }: IncomeExpenseChartProps) {
             </BarChart>
           </ResponsiveContainer>
         </div>
+
+        <table className="sr-only">
+          <caption>Tabel perbandingan pemasukan vs pengeluaran bulanan</caption>
+          <thead>
+            <tr>
+              <th>Bulan</th>
+              <th>Pemasukan</th>
+              <th>Pengeluaran</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((row) => (
+              <tr key={row.month}>
+                <td>{row.label}</td>
+                <td>{formatMoney(row.income)}</td>
+                <td>{formatMoney(row.expense)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
         <div className="mt-3 flex items-center justify-end gap-4 text-[11px] font-medium text-muted-foreground">
           <span className="flex items-center gap-1.5">

@@ -35,6 +35,20 @@
             theme === 'dark' ||
             (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           if (isDark) document.documentElement.classList.add('dark');
+
+          var a11yRaw = localStorage.getItem('karsa-a11y-store');
+          if (a11yRaw) {
+            var a11y = JSON.parse(a11yRaw);
+            var st = a11y && a11y.state;
+            if (st) {
+              if (st.fontScale && st.fontScale !== 'normal') {
+                document.documentElement.setAttribute('data-font-scale', st.fontScale);
+              }
+              if (st.highContrast) document.documentElement.classList.add('a11y-high-contrast');
+              if (st.reducedMotion === 'reduce') document.documentElement.classList.add('a11y-reduce-motion');
+              if (st.largeTouchTargets) document.documentElement.classList.add('a11y-large-targets');
+            }
+          }
         } catch (e) {}
       })();
     </script>

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { AccessibilityQuickDialog } from '@/components/shared/AccessibilityQuickDialog'
 import { LogoutConfirmDialog } from '@/components/shared/LogoutConfirmDialog'
 import { ThemeToggle } from '@/components/shared/ThemeToggle'
 import { Badge } from '@/components/ui/badge'
@@ -115,6 +116,8 @@ export function Topbar() {
         <span className="hidden md:inline-flex items-center rounded-lg bg-muted/70 px-3 py-1.5 text-xs font-medium text-muted-foreground">
           {todayLabel}
         </span>
+
+        <AccessibilityQuickDialog />
 
         <Tooltip>
           <TooltipTrigger asChild>

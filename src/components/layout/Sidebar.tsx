@@ -1,5 +1,12 @@
-import { PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
-import { NavLink } from 'react-router-dom'
+import {
+  ChevronDown,
+  FolderKanban,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Search,
+} from 'lucide-react'
+import { useState } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { APP_NAME, APP_TAGLINE, NAV_GROUPS, NAV_ITEMS, type NavItem } from '@/lib/constants'
 import { cn } from '@/lib/utils'
@@ -25,9 +32,69 @@ function BrandMark() {
 }
 
 export function Sidebar() {
+  const { pathname } = useLocation()
   const collapsed = useUiStore((s) => s.sidebarCollapsed)
   const toggleSidebar = useUiStore((s) => s.toggleSidebar)
   const setCommandOpen = useUiStore((s) => s.setCommandOpen)
+
+  const financeSubItems = NAV_ITEMS.filter((item) => item.subGroup === 'finance-more')
+  const isFinanceSubActive = financeSubItems.some((item) =>
+    pathname.startsWith(item.path),
+  )
+  const [financeSubOpen, setFinanceSubOpen] = useState(isFinanceSubActive)
+
+  const renderNavItem = (item: NavItem, isSubItem = false) => {
+    const Icon = NAV_ICON_MAP[item.id]
+    const color = getNavColor(item.id)
+
+    const linkEl = (
+      <NavLink
+        to={item.path}
+        end={item.path === '/'}
+        className={({ isActive }) =>
+          cn(
+            'group flex items-center rounded-xl font-medium transition-all duration-150',
+            isSubItem ? 'h-9 px-2 gap-2 text-xs' : 'text-[13px]',
+            !isSubItem &&
+              (collapsed ? 'h-10 w-full justify-center px-0' : 'h-10 px-2 gap-2.5'),
+            isActive
+              ? 'bg-sidebar-accent text-sidebar-accent-foreground font-semibold'
+              : 'text-sidebar-foreground hover:bg-muted/60 hover:text-foreground',
+          )
+        }
+      >
+        {({ isActive }) => (
+          <>
+            {Icon && (
+              <span
+                className={cn(
+                  'flex shrink-0 items-center justify-center rounded-lg transition-colors duration-150',
+                  isSubItem ? 'size-6' : 'size-7',
+                  isActive ? color.activeBg : cn(color.badgeBg, color.iconColor),
+                )}
+              >
+                <Icon className={isSubItem ? 'size-3' : 'size-3.5'} />
+              </span>
+            )}
+            {!collapsed && <span className="truncate">{item.label}</span>}
+          </>
+        )}
+      </NavLink>
+    )
+
+    return (
+      <li key={item.id}>
+        {collapsed && !isSubItem ? (
+          <Tooltip>
+            <TooltipTrigger asChild>{linkEl}</TooltipTrigger>
+            <TooltipContent side="right">{item.label}</TooltipContent>
+          </Tooltip>
+        ) : (
+          linkEl
+        )}
+      </li>
+    )
+  }
 
   return (
     <aside
@@ -124,12 +191,16 @@ export function Sidebar() {
       {/* Navigation Groups */}
       <nav
         data-tour="sidebar-nav"
-        className="flex-1 overflow-y-auto px-3 py-2.5 pb-5 space-y-5"
+        className="flex-1 overflow-y-auto px-3 py-2.5 pb-5 space-y-4"
         aria-label="Navigasi utama"
       >
         {GROUP_ORDER.map((groupKey) => {
-          const items = NAV_ITEMS.filter((item) => item.group === groupKey)
-          if (items.length === 0) return null
+          const primaryItems = NAV_ITEMS.filter(
+            (item) => item.group === groupKey && !item.subGroup,
+          )
+          if (primaryItems.length === 0) return null
+
+          const hasFinanceSub = groupKey === 'finance' && financeSubItems.length > 0
 
           return (
             <div key={groupKey}>
@@ -139,59 +210,96 @@ export function Sidebar() {
                 </div>
               )}
               <ul className="space-y-1">
-                {items.map((item) => {
-                  const Icon = NAV_ICON_MAP[item.id]
-                  const color = getNavColor(item.id)
+                {primaryItems.map((item) => renderNavItem(item))}
 
-                  const linkEl = (
-                    <NavLink
-                      to={item.path}
-                      end={item.path === '/'}
-                      className={({ isActive }) =>
-                        cn(
-                          'group flex items-center rounded-xl text-[13px] font-medium transition-all duration-150',
-                          collapsed
-                            ? 'h-10 w-full justify-center px-0'
-                            : 'h-10 px-2 gap-2.5',
-                          isActive
-                            ? 'bg-sidebar-accent text-sidebar-accent-foreground font-semibold'
-                            : 'text-sidebar-foreground hover:bg-muted/60 hover:text-foreground',
-                        )
-                      }
-                    >
-                      {({ isActive }) => (
-                        <>
-                          {Icon && (
+                {/* Collapsible Finance Sub-menu */}
+                {hasFinanceSub && (
+                  <li>
+                    {collapsed ? (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              toggleSidebar()
+                              setFinanceSubOpen(true)
+                            }}
+                            aria-label="Keuangan lainnya"
+                            className={cn(
+                              'flex h-10 w-full items-center justify-center rounded-xl transition-colors cursor-pointer',
+                              isFinanceSubActive
+                                ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                                : 'text-sidebar-foreground hover:bg-muted/60 hover:text-foreground',
+                            )}
+                          >
                             <span
                               className={cn(
-                                'flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-150',
-                                isActive
-                                  ? color.activeBg
-                                  : cn(color.badgeBg, color.iconColor),
+                                'flex size-7 items-center justify-center rounded-lg',
+                                isFinanceSubActive
+                                  ? 'bg-violet-600 text-white'
+                                  : 'bg-violet-500/12 text-violet-600 dark:bg-violet-400/15 dark:text-violet-400',
                               )}
                             >
-                              <Icon className="size-3.5" />
+                              <FolderKanban className="size-3.5" />
                             </span>
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent side="right">
+                          Lainnya (Tagihan, Anggaran, Wishlist, Target, Utang)
+                        </TooltipContent>
+                      </Tooltip>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setFinanceSubOpen((prev) => !prev)}
+                          aria-expanded={financeSubOpen}
+                          aria-controls="sidebar-finance-submenu"
+                          className={cn(
+                            'flex h-10 w-full items-center justify-between gap-2 rounded-xl px-2 text-[13px] font-medium transition-colors cursor-pointer',
+                            isFinanceSubActive && !financeSubOpen
+                              ? 'bg-sidebar-accent text-sidebar-accent-foreground font-semibold'
+                              : 'text-sidebar-foreground hover:bg-muted/60 hover:text-foreground',
                           )}
-                          {!collapsed && <span className="truncate">{item.label}</span>}
-                        </>
-                      )}
-                    </NavLink>
-                  )
+                        >
+                          <span className="flex min-w-0 items-center gap-2.5">
+                            <span
+                              className={cn(
+                                'flex size-7 shrink-0 items-center justify-center rounded-lg',
+                                isFinanceSubActive
+                                  ? 'bg-violet-600 text-white'
+                                  : 'bg-violet-500/12 text-violet-600 dark:bg-violet-400/15 dark:text-violet-400',
+                              )}
+                            >
+                              <FolderKanban className="size-3.5" />
+                            </span>
+                            <span className="truncate">Lainnya</span>
+                          </span>
+                          <span className="flex shrink-0 items-center gap-1.5">
+                            <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground num-tabular">
+                              {financeSubItems.length}
+                            </span>
+                            <ChevronDown
+                              className={cn(
+                                'size-3.5 text-muted-foreground transition-transform duration-200',
+                                financeSubOpen && 'rotate-180',
+                              )}
+                            />
+                          </span>
+                        </button>
 
-                  return (
-                    <li key={item.id}>
-                      {collapsed ? (
-                        <Tooltip>
-                          <TooltipTrigger asChild>{linkEl}</TooltipTrigger>
-                          <TooltipContent side="right">{item.label}</TooltipContent>
-                        </Tooltip>
-                      ) : (
-                        linkEl
-                      )}
-                    </li>
-                  )
-                })}
+                        {financeSubOpen && (
+                          <ul
+                            id="sidebar-finance-submenu"
+                            className="mt-1 ml-5 space-y-0.5 border-l border-border/80 pl-2.5"
+                          >
+                            {financeSubItems.map((sub) => renderNavItem(sub, true))}
+                          </ul>
+                        )}
+                      </>
+                    )}
+                  </li>
+                )}
               </ul>
             </div>
           )

@@ -396,11 +396,14 @@ html[data-font-scale="xlarge"] {
   scroll-behavior: auto !important;
 }
 
-/* Comfortable touch targets on mobile coarse pointers without crowding header or tour dots */
+/* Comfortable touch targets on mobile coarse pointers without crowding header or drawer */
 @media (pointer: coarse) {
-  [role="tab"],
-  nav a {
+  [role="tab"] {
     min-height: 44px;
+  }
+
+  nav a {
+    min-height: 40px;
   }
 
   header button[aria-label] {

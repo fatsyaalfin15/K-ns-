@@ -4,6 +4,7 @@ export interface NavItem {
   shortLabel?: string
   path: string
   group: 'main' | 'finance' | 'productivity' | 'insights' | 'system'
+  subGroup?: 'finance-more'
   badge?: string
   phase?: number
 }
@@ -28,19 +29,12 @@ export const NAV_ITEMS: NavItem[] = [
     group: 'main',
     phase: 1,
   },
+  // 3 Primary Finance items (directly visible in Sidebar & MobileDrawer)
   {
     id: 'transactions',
     label: 'Transaksi',
     shortLabel: 'Transaksi',
     path: '/finance/transactions',
-    group: 'finance',
-    phase: 2,
-  },
-  {
-    id: 'bills',
-    label: 'Tagihan & Langganan',
-    shortLabel: 'Tagihan',
-    path: '/finance/bills',
     group: 'finance',
     phase: 2,
   },
@@ -53,11 +47,30 @@ export const NAV_ITEMS: NavItem[] = [
     phase: 2,
   },
   {
+    id: 'calculators',
+    label: 'Kalkulator Finansial',
+    shortLabel: 'Kalkulator',
+    path: '/finance/calculators',
+    group: 'finance',
+    phase: 2,
+  },
+  // Secondary Finance items (grouped inside collapsible sub-menu)
+  {
+    id: 'bills',
+    label: 'Tagihan & Langganan',
+    shortLabel: 'Tagihan',
+    path: '/finance/bills',
+    group: 'finance',
+    subGroup: 'finance-more',
+    phase: 2,
+  },
+  {
     id: 'budgets',
     label: 'Anggaran',
     shortLabel: 'Anggaran',
     path: '/finance/budgets',
     group: 'finance',
+    subGroup: 'finance-more',
     phase: 2,
   },
   {
@@ -66,6 +79,7 @@ export const NAV_ITEMS: NavItem[] = [
     shortLabel: 'Wishlist',
     path: '/finance/wishlist',
     group: 'finance',
+    subGroup: 'finance-more',
     phase: 2,
   },
   {
@@ -74,6 +88,7 @@ export const NAV_ITEMS: NavItem[] = [
     shortLabel: 'Target',
     path: '/finance/goals',
     group: 'finance',
+    subGroup: 'finance-more',
     phase: 2,
   },
   {
@@ -82,14 +97,7 @@ export const NAV_ITEMS: NavItem[] = [
     shortLabel: 'Utang',
     path: '/finance/debts',
     group: 'finance',
-    phase: 2,
-  },
-  {
-    id: 'calculators',
-    label: 'Kalkulator Finansial',
-    shortLabel: 'Kalkulator',
-    path: '/finance/calculators',
-    group: 'finance',
+    subGroup: 'finance-more',
     phase: 2,
   },
   {
